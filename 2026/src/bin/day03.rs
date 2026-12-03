@@ -1,14 +1,6 @@
 use aoc2026::run_day;
 
-#[derive(PartialEq, Eq, Debug)]
-enum Tile {
-    Ground,
-    Tree,
-}
-
-type Map = Vec<Vec<Tile>>;
-
-fn parse_map(input: &str) -> (Map, Vec<(usize, usize)>) {
+fn parse_map(input: &str) -> (Vec<Vec<bool>>, Vec<(usize, usize)>) {
     let mut trees: Vec<(usize, usize)> = Vec::new();
     let map = input
         .trim()
@@ -18,10 +10,10 @@ fn parse_map(input: &str) -> (Map, Vec<(usize, usize)>) {
             ln.chars()
                 .enumerate()
                 .map(|(x, ch)| match ch {
-                    '.' => Tile::Ground,
+                    '.' => false,
                     '#' => {
                         trees.push((y, x));
-                        Tile::Tree
+                        true
                     }
                     _ => panic!("Unrecognized char {}", ch),
                 })
@@ -32,58 +24,30 @@ fn parse_map(input: &str) -> (Map, Vec<(usize, usize)>) {
     (map, trees)
 }
 
-fn part1(input: &str) -> i64 {
-    let (map, trees) = parse_map(input);
-    let n = map.len();
-
-    let mut squares = 0;
-    for s in 1..n {
-        for &(y, x) in &trees {
-            if y >= n - s || x >= n - s {
-                continue;
-            }
-            if [
-                &map[y][x],
-                &map[y][x + s],
-                &map[y + s][x],
-                &map[y + s][x + s],
-            ]
-            .iter()
-            .all(|&t| *t == Tile::Tree)
-            {
-                squares += 1;
-            }
-        }
-    }
-
-    squares
-}
-
-fn part2(input: &str) -> i64 {
+fn count_trees(input: &str, count_rotations: bool) -> i64 {
     let (map, trees) = parse_map(input);
     let n = map.len() as isize;
 
-    let tile_at = |y: isize, x: isize| -> Option<&Tile> {
+    let tree_at = |y: isize, x: isize| -> bool {
         if y < 0 || x < 0 {
-            None
+            false
         } else {
-            map.get(y as usize).and_then(|row| row.get(x as usize))
+            *map.get(y as usize)
+                .and_then(|row| row.get(x as usize))
+                .unwrap_or(&false)
         }
     };
 
     let mut squares = 0;
     for s in 1isize..n {
-        for r in (-s + 1)..=s {
+        let rotations = if count_rotations { (-s + 1)..=s } else { 0..=0 };
+        for r in rotations {
             for &(y, x) in &trees {
                 let (y, x) = (y as isize, x as isize);
-                if [
-                    tile_at(y, x),
-                    tile_at(y + r, x + s),
-                    tile_at(y + s, x - r),
-                    tile_at(y + s + r, x + s - r),
-                ]
-                .iter()
-                .all(|&t| matches!(t, Some(Tile::Tree)))
+                if tree_at(y, x)
+                    && tree_at(y + r, x + s)
+                    && tree_at(y + s, x - r)
+                    && tree_at(y + s + r, x + s - r)
                 {
                     squares += 1;
                 }
@@ -92,6 +56,14 @@ fn part2(input: &str) -> i64 {
     }
 
     squares
+}
+
+fn part1(input: &str) -> i64 {
+    count_trees(input, false)
+}
+
+fn part2(input: &str) -> i64 {
+    count_trees(input, true)
 }
 
 run_day!();
