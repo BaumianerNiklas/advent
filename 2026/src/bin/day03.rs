@@ -29,13 +29,7 @@ fn count_trees(input: &str, count_rotations: bool) -> i64 {
     let n = map.len() as isize;
 
     let tree_at = |y: isize, x: isize| -> bool {
-        if y < 0 || x < 0 {
-            false
-        } else {
-            *map.get(y as usize)
-                .and_then(|row| row.get(x as usize))
-                .unwrap_or(&false)
-        }
+        y >= 0 && x >= 0 && y < n && x < n && map[y as usize][x as usize]
     };
 
     let mut squares = 0;
