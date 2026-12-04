@@ -60,8 +60,8 @@ where
     match fs::read_to_string(&sample_path) {
         Ok(sample) if !sample.trim().is_empty() => {
             println!("sample:");
-            run_part("part1", &part1, &sample);
-            run_part("part2", &part2, &sample);
+            run_part("part1", &part1, &sample.trim());
+            run_part("part2", &part2, &sample.trim());
         }
         _ => println!("sample: skipped (no non-empty {})", sample_path.display()),
     }
@@ -74,8 +74,8 @@ where
     match fs::read_to_string(&input_path) {
         Ok(input) if !input.trim().is_empty() => {
             println!("input:");
-            run_part("part1", &part1, &input);
-            run_part("part2", &part2, &input);
+            run_part("part1", &part1, &input.trim());
+            run_part("part2", &part2, &input.trim());
         }
         _ => eprintln!(
             "input: skipped (no non-empty {} — download it from adventofcode.com, or pass --sample)",
