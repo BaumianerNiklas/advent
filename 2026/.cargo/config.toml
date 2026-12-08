@@ -1,0 +1,5 @@
+[env]
+Z3_SYS_Z3_HEADER = "/usr/local/opt/z3/include/z3.h"
+
+[build]
+rustflags = ["-L", "/usr/local/opt/z3/lib"]
